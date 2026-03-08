@@ -1,0 +1,123 @@
+services:
+
+  postgres:
+    profiles:
+      - dev
+      - prod
+    image: postgres:16
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: gestcontratos
+      TZ: America/Argentina/Buenos_Aires
+      PGTZ: America/Argentina/Buenos_Aires
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "admin", "-d", "mi_base"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - net
+
+
+  #mysql:
+  #  profiles:
+  #    - dev
+  #    - prod
+  #  image: mysql:8
+  #  container_name: mysql-db
+  #  restart: always
+  #  environment:
+  #    MYSQL_ROOT_PASSWORD: root123
+  #    MYSQL_DATABASE: mydb
+  #  ports:
+  #    - "3306:3306"
+  #  volumes:
+  #    - ./mysql:/var/lib/mysql
+  #  networks:
+  #    - net
+  #  healthcheck:
+  #    test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  #    interval: 5s
+  #    timeout: 3s
+  #    retries: 10
+
+  dev-backend:
+    profiles:
+      - dev
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: dev-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run start:dev
+    networks:
+      - net
+    env_file:
+      - ./backend/.env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dev-frontend:
+    profiles:
+      - dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: dev-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    command: npm run dev -- --host
+    networks:
+      - net
+
+  prod-backend:
+    profiles:
+      - prod
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: prod-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run start
+    networks:
+      - net
+    env_file:
+      - ./backend/.env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  prod-frontend:
+    profiles:
+      - prod
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    container_name: prod-frontend
+    ports:
+      - "5173:5173"
+    command: npm run preview
+    networks:
+      - net
+
+networks:
+  net:

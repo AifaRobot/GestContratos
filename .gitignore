@@ -1,0 +1,12 @@
+db
+__pycache__
+.venv
+tests.ipynb
+node_modules
+mysql
+dist
+postgres
+.env
+.env.docker
+.env.local
+.env.*.local

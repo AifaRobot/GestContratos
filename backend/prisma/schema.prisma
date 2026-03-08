@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                Int                @id @default(autoincrement())
+  username          String             @unique
+  password          String
+  email             String             @unique
+  isBanned          Boolean            @default(false) @map("is_banned")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  isAdmin           Boolean            @default(false) @map("is_admin")
+  contractTemplates ContractTemplate[] @relation("ContractTemplateCreatedBy")
+  contracts         Contract[]         @relation("ContractCreatedBy")
+  documents         Document[]         @relation("DocumentUploadedBy")
+  leadActivities    LeadActivity[]     @relation("LeadActivityCreatedBy")
+  assignedLeads     Lead[]             @relation("LeadAssignedUser")
+
+  @@map("users")
+}
+
+model Lead {
+  id             Int            @id @default(autoincrement())
+  fullName       String         @map("full_name")
+  company        String?
+  email          String?
+  phone          String?
+  stage          LeadStage      @default(NEW)
+  score          Float?
+  scoreReason    String?        @map("score_reason")
+  notes          String?
+  isDeleted      Boolean        @default(false) @map("is_deleted")
+  assignedUserId Int?           @map("assigned_user_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  contracts      Contract[]
+  activities     LeadActivity[]
+  assignedUser   User?          @relation("LeadAssignedUser", fields: [assignedUserId], references: [id])
+
+  @@map("leads")
+}
+
+model LeadActivity {
+  id              Int          @id @default(autoincrement())
+  leadId          Int          @map("lead_id")
+  type            ActivityType
+  content         String
+  createdByUserId Int          @map("created_by_user_id")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  createdBy       User         @relation("LeadActivityCreatedBy", fields: [createdByUserId], references: [id])
+  lead            Lead         @relation(fields: [leadId], references: [id])
+
+  @@map("lead_activities")
+}
+
+model Document {
+  id               Int             @id @default(autoincrement())
+  name             String
+  originalName     String          @map("original_name")
+  mimeType         String          @map("mime_type")
+  size             Int
+  storageUrl       String          @map("storage_url")
+  status           DocStatus       @default(PENDING)
+  uploadedByUserId Int             @map("uploaded_by_user_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  chunks           DocumentChunk[]
+  uploadedBy       User            @relation("DocumentUploadedBy", fields: [uploadedByUserId], references: [id])
+
+  @@map("documents")
+}
+
+model DocumentChunk {
+  id         Int      @id @default(autoincrement())
+  documentId Int      @map("document_id")
+  content    String
+  chunkIndex Int      @map("chunk_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("document_chunks")
+}
+
+model ContractTemplate {
+  id              Int        @id @default(autoincrement())
+  name            String
+  description     String?
+  content         String
+  isActive        Boolean    @default(true) @map("is_active")
+  createdByUserId Int        @map("created_by_user_id")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  createdBy       User       @relation("ContractTemplateCreatedBy", fields: [createdByUserId], references: [id])
+  contracts       Contract[]
+
+  @@map("contract_templates")
+}
+
+model Contract {
+  id               Int               @id @default(autoincrement())
+  leadId           Int               @map("lead_id")
+  templateId       Int?              @map("template_id")
+  pdfUrl           String?           @map("pdf_url")
+  status           ContractStatus    @default(DRAFT)
+  generatedContent String?           @map("generated_content")
+  createdByUserId  Int               @map("created_by_user_id")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  createdBy        User              @relation("ContractCreatedBy", fields: [createdByUserId], references: [id])
+  lead             Lead              @relation(fields: [leadId], references: [id])
+  template         ContractTemplate? @relation(fields: [templateId], references: [id])
+
+  @@map("contracts")
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  EMAIL
+  MEETING
+  STAGE_CHANGE
+}
+
+enum DocStatus {
+  PENDING
+  PROCESSING
+  READY
+  ERROR
+}
+
+enum ContractStatus {
+  DRAFT
+  GENERATED
+  SENT
+  SIGNED
+}

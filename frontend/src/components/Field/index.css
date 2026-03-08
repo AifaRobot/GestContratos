@@ -1,0 +1,27 @@
+textarea::-webkit-scrollbar {
+  width: 15px;
+}
+
+textarea::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+textarea::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;  cursor: pointer;
+
+}
+
+textarea::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+textarea::-webkit-resizer {
+  background-color: white; /* Cambia el color aquí */
+}
+
+textarea {
+  resize: none;
+  overflow: hidden; /* Oculta la barra de desplazamiento */
+}

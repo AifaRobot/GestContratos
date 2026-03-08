@@ -1,0 +1,109 @@
+/* ── Header shell ──────────────────────────────────────────── */
+.header {
+  background-color: #fff;
+  height: 56px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+}
+
+/* ── Logo ──────────────────────────────────────────────────── */
+.logo-button {
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.logo-text {
+  font-weight: 700;
+  font-size: .9375rem;
+  color: var(--color-primary);
+  letter-spacing: -.01em;
+}
+
+/* ── Nav icons ─────────────────────────────────────────────── */
+.options-buttons {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  border: none;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.option-button {
+  border: none;
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+.option-button:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.option-svg { font-size: 1.05rem; }
+
+/* ── Dropdown ──────────────────────────────────────────────── */
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: .5rem .875rem;
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: background .12s, color .12s;
+}
+.dropdown-item:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.option-admin-button {
+  border: none;
+  color: #2563EB;
+}
+.option-admin-button:hover {
+  background-color: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.option-button-logout {
+  border: none;
+  color: var(--color-danger);
+}
+.option-button-logout:hover {
+  background-color: var(--color-danger-light);
+  color: #B91C1C;
+}
+
+/* ── Close button (modal) ──────────────────────────────────── */
+.close-button {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: white;
+}
+.close-button:hover {
+  background-color: #B91C1C;
+  border-color: #B91C1C;
+}
