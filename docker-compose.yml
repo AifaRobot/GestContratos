@@ -18,35 +18,12 @@ services:
     volumes:
       - ./postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "admin", "-d", "mi_base"]
+      test: ["CMD", "pg_isready", "-U", "admin", "-d", "gestcontratos"]
       interval: 5s
       timeout: 3s
       retries: 10
     networks:
       - net
-
-
-  #mysql:
-  #  profiles:
-  #    - dev
-  #    - prod
-  #  image: mysql:8
-  #  container_name: mysql-db
-  #  restart: always
-  #  environment:
-  #    MYSQL_ROOT_PASSWORD: root123
-  #    MYSQL_DATABASE: mydb
-  #  ports:
-  #    - "3306:3306"
-  #  volumes:
-  #    - ./mysql:/var/lib/mysql
-  #  networks:
-  #    - net
-  #  healthcheck:
-  #    test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-  #    interval: 5s
-  #    timeout: 3s
-  #    retries: 10
 
   dev-backend:
     profiles:
@@ -60,7 +37,7 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-    command: npm run start:dev
+    command: sh -c "npx prisma migrate deploy && npm run start:dev"
     networks:
       - net
     env_file:
@@ -97,7 +74,7 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
-    command: npm run start
+    command: sh -c "npx prisma migrate deploy && npm run start"
     networks:
       - net
     env_file:
